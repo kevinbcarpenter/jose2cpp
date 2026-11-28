@@ -419,7 +419,10 @@ produced, for every algorithm both support. See
 
 ## Building
 
-jose2cpp needs a C++20 compiler, CMake ≥ 3.21, and four dependencies:
+jose2cpp needs a C++20 compiler, CMake ≥ 3.21, and four dependencies.
+When the compiler has C++23's `std::expected` it builds as C++23 and uses
+it; otherwise it builds as C++20 with the vendored expected-lite (see
+`JOSE_USE_STD_EXPECTED` below). CI runs the full test suite both ways.
 
 | Dependency     | Version   |
 | -------------- | --------- |

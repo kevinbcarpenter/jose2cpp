@@ -10,9 +10,18 @@ permissions:
   contents: read
 
 jobs:
+  # The full suite runs against both jose::expected builds: C++23 with
+  # std::expected, and C++20 with the vendored expected-lite. ON/OFF rather
+  # than AUTO, so a C++23 build that quietly fell back to C++20 fails.
   ubuntu:
-    name: Ubuntu 24.04 (GCC, system packages, go-jose interop)
+    name: Ubuntu 24.04 (GCC, ${{ matrix.std.name }}, go-jose interop)
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        std:
+          - { name: "C++23, std::expected", expected: "ON" }
+          - { name: "C++20, expected-lite", expected: "OFF" }
     steps:
       - uses: actions/checkout@v7
 
@@ -28,7 +37,9 @@ jobs:
           cache-dependency-path: tests/interop/go/go.sum
 
       - name: Configure
-        run: cmake --preset system -DJOSE_INTEROP_GO=ON -DJOSE_BUILD_CLI=ON -DJOSE_BUILD_BENCH=ON
+        run: >
+          cmake --preset system -DJOSE_INTEROP_GO=ON -DJOSE_BUILD_CLI=ON -DJOSE_BUILD_BENCH=ON
+          -DJOSE_USE_STD_EXPECTED=${{ matrix.std.expected }}
 
       - name: Build
         run: cmake --build --preset system
